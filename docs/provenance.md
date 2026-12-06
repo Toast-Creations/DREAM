@@ -62,3 +62,25 @@ changed  tests/test_textpol.py
 ```
 
 Studies 1.0–1.28 ran on earlier versions. Their reports in `results/` record the exact source version and hashes that were used. Those per-version source trees are kept in the project's private archive.
+
+## Release 2.1.0
+
+These files are ported from private version 1.30.0 (5 December 2026). The diff of 1.30.0 against 1.29.0 was applied unchanged, apart from one context line in `tests/test_su.py` that uses `localpaths`:
+
+```
+changed  scripts/su_analyze.py
+changed  scripts/su_certify.py      (comment only)
+changed  scripts/su_phase0.py
+changed  scripts/su_prepare.py
+changed  src/tempo/evsuite.py
+changed  tests/fixtures/su_cpu_runner.py
+changed  tests/test_su.py
+```
+
+`tools/dream-steering/` is private dream-steering 0.1.9, with these changes:
+- `dream_steering/evaluate.py`: `FROZEN_HARNESS` is read from `DREAM_RUNS`/`DREAM_HOME` instead of an absolute path (adds `import os`).
+- `README.md` and `dream_steering/README.md`: the install and run instructions are rewritten without local paths, and a status note is added.
+- `REVISION-0.1.2.md`: two local paths are reworded.
+- `SHA256SUMS` was removed.
+
+Versions 0.1.0–0.1.8 stay in the private archive. Their changes are described in the `REVISION*.md` files.

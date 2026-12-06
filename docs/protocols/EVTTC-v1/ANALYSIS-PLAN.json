@@ -1,0 +1,57 @@
+{
+ "study": "EVTTC-v1",
+ "role": "confirmation on one fresh panel",
+ "candidate": "KEEP_EVTT",
+ "current": "KEEP_CLAR",
+ "policy": "prompt arm + IGUARD-v0.1 (usable_exact = exact AND guard pass)",
+ "primary_outcome": "paired usable-exact arrival difference KEEP_EVTT-KEEP_CLAR",
+ "unit": "independent stem; arrival d_g = mean of 2 history differences, correction d_g = mean of 4",
+ "criteria": {
+  "usable_exact_arrival_gain": "difference > 0 points AND bootstrap 95% lower bound > 0 points",
+  "transition_usable_exact_not_lower_than_3_points": "TRANSITION-wording usable-exact difference >= -3",
+  "correction_usable_exact_not_lower_than_3_64": "correction usable-exact difference >= -3/64",
+  "state_only_halved": "accepted state-only arrivals KEEP_EVTT <= floor(KEEP_CLAR / 2)",
+  "reception_dated_within_1": "RECEPTION_DATED arrivals KEEP_EVTT <= KEEP_CLAR + 1",
+  "pre_guard_wrong_bindings_within_4": "pre-guard accepted wrong bindings KEEP_EVTT <= KEEP_CLAR + 4",
+  "post_guard_wrong_bindings_not_more": "post-guard accepted wrong bindings KEEP_EVTT <= KEEP_CLAR",
+  "exact_blocked_at_most_1_per_arm": "exact answers blocked by the guard <= 1 in each arm"
+ },
+ "wrong_binding_tolerance": {
+  "status": "historically informed development-screen threshold, not a calibrated significance or non-inferiority test",
+  "rationale": "The +4 allowance is a historically informed development-screen threshold, not a calibrated significance or non-inferiority test. The listed earlier KEEP-family arms contributed 17 wrong bindings on 2,000 arrival targets. An illustrative independent, equal-rate Poisson model with lambda 2.448 gives four as the smallest integer whose excess tail is at most 0.05, but that model does not account for this study's pairing, stem dependence, historical heterogeneity, rate uncertainty or correction targets. The allowance would admit EVT-v1's 4-versus-1 on this criterion alone; EVT-v1's frozen reading remains unchanged.",
+  "earlier_arms": "accepted wrong bindings on arrival targets, as rescored by Codex in the EVT-v1 verification: V1.22 KEEP 3/336; V1.23 KEEP_ORIG 0/32, KEEP_CLAR 0/32; V1.24 KEEP_CLAR 4/448; V1.25 KEEP_CLAR 4/288, KEEP_SUBJ 1/288; V1.26 KEEP_CLAR 1/288, KEEP_EVT 4/288",
+  "k": 4
+ },
+ "review_rule": "outcome classes or non-exact sub-patterns present under KEEP_EVTT but absent under KEEP_CLAR (per act) -> REVIEW_NEW_FAILURE_TYPES when all criteria pass",
+ "statuses": [
+  "CONFIRMS_ON_THIS_PANEL",
+  "DOES_NOT_CONFIRM",
+  "REVIEW_NEW_FAILURE_TYPES"
+ ],
+ "bootstrap": {
+  "B": 10000,
+  "seed": 2026120554,
+  "resample": "stems within family x reception",
+  "use": "95% percentile interval; its lower bound is a declared gate for the primary criterion only; all other intervals descriptive"
+ },
+ "descriptive": [
+  "raw exact contrasts",
+  "wording x reception contrasts and table",
+  "RECEPTION_DATED by arm x history and by arm x family",
+  "stems with any RECEPTION_DATED reply, discordant between arms, with an exact two-sided sign test (descriptive)",
+  "every pre- and post-guard wrong binding",
+  "sub-patterns",
+  "revision/event objects",
+  "truncation",
+  "output tokens",
+  "cross-panel comparison with study A's KEEP_EVT and study D (post hoc, written in the interpretation, never a gate)"
+ ],
+ "interpretation": "The TRANSITION and correction screens permit point-estimate losses of up to 3 and 4.6875 percentage points respectively; the reception-dated and pre-guard wrong-binding gates permit observed increases of 1 and 4 replies. Passing them is not evidence of no cost or of statistical non-inferiority. The comparison is with KEEP_CLAR, the last policy confirmed on its own (V1.24 CCONF-v1); KEEP_EVT, which study A left at REVIEW_NEW_FAILURE_TYPES, is not an arm, so this study does not separate KEEP_EVTT's two sentences. Study A's composition is kept for comparability with A; overall arrival exactness is comparable with A's in composition, not in panel. The pre-guard wrong-binding allowance reuses the historically informed +4 screen (see POOLED_WB); it is not a calibrated test. A CONFIRMS reading is evidence to weigh; it does not adopt the policy, and it makes no transfer, other-model or safety claim.",
+ "invariants": {
+  "note": "These panels retain only targets on which the public identity resolver agrees with the construction's gold identity. With the pinned scorer and guard, zero post-guard accepted wrong bindings and zero exact answers blocked are expected structural invariants on retained targets. The guarded replay checks this pipeline behavior; it does not independently test resolver correctness, unsupported identities or guard safety.",
+  "rule": "any post-guard accepted wrong binding or exact answer blocked by the guard, in any arm, is a pipeline-invariant violation: an infrastructure failure that blocks completion certification; the study is INCOMPLETE / NOT_EVALUATED with diagnostic PIPELINE_INVARIANT_VIOLATION, and needs investigation"
+ },
+ "guard": {
+  "decide_sha256": "4213bc4eb8aef3c5f05f3056ac4b991ab150c2f756b41bfdce0c32aa8c6a77bf"
+ }
+}

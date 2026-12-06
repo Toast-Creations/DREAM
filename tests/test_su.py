@@ -1,4 +1,5 @@
-"""EVT suite (V1.27.0; V1.28.0 adds the C4-N/C4-K cutoff regressions; V1.29.0 adds study D, EVTT-v1): allocation/prompt units, unchanged-pipeline pins, the actual supervisor + analyzer on CPU
+"""EVT suite (V1.27.0; V1.28.0 adds the C4-N/C4-K cutoff regressions; V1.29.0 adds study D, EVTT-v1; V1.30.0 adds
+study E, EVTTC-v1): allocation/prompt units, unchanged-pipeline pins, the actual supervisor + analyzer on CPU
 fixtures for studies A, B and C, and the back-to-back chain.
 
 CPU fixtures emit canonical replies through the real runner record schema; never study evidence.
@@ -38,6 +39,7 @@ V124 = Path(f"{LP.CODE}/DREAM-project-1.24.0-clarified-keep-confirm-20261111")
 V125 = Path(f"{LP.CODE}/DREAM-project-1.25.0-explicit-subject-dev-20261111")
 V126 = Path(f"{LP.CODE}/DREAM-project-1.26.0-event-report-dev-20261112")
 V127 = Path(f"{LP.CODE}/DREAM-project-1.27.0-event-suite-20261112")
+V129 = Path(f"{LP.CODE}/DREAM-project-1.29.0-evtt-screen-20261114")
 EVT_HUB = Path(f"{LP.RUNS}/temporal-event-report-dev-20261112-070245")
 UNCHANGED_FROM_V126 = ["src/tempo/evreport.py", "scripts/ev_analyze.py", "scripts/ev_run.py", "scripts/ev_prepare.py",
                        "scripts/ev_guard.py", "scripts/ev_generate.py", "scripts/ev_stage_check.py",
@@ -63,11 +65,11 @@ def sha(p):
 
 def synthetic_history(root):
     """A small stand-in for Runs/ with every hub su_phase0 requires (CPU fixture; not study evidence).
-    -> generator input files (all files of prompt-bearing hubs)."""
+    -> {key: generator input files (all files of that key's prompt-bearing required hubs)}."""
     inputs, seed = [], 10 ** 15
     seed_only = {"temporal-factored-assertions-20261106-101739", "temporal-larger-extractor-20261106-123049",
                  "temporal-record-context-20261106-075907"}
-    for name in sorted(P0.REQUIRED_HUBS_D):
+    for name in sorted(set().union(*P0.REQUIRED_HUBS_BY_KEY.values())):
         files = ("data/hidden/main-cases.jsonl",) if name in seed_only else P0.PANEL_FILES
         for rel in files:
             rows = []
@@ -81,18 +83,18 @@ def synthetic_history(root):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("".join(json.dumps(r) + "\n" for r in rows))
             if name not in seed_only:
-                inputs.append(str(path.resolve()))
-    return inputs
+                inputs.append((name, str(path.resolve())))
+    return {key: [f for (name, f) in inputs if name in hubs] for key, hubs in P0.REQUIRED_HUBS_BY_KEY.items()}
 
 
-def d_phase0(hub, root):
-    """Consistent, passing phase0 evidence for a D fixture hub (shapes of the real records)."""
-    cfg = S.default_config("D")
+def d_phase0(hub, root, key="D"):
+    """Consistent, passing phase0 evidence for a D or E fixture hub (shapes of the real records)."""
+    cfg = S.default_config(key)
     source = release_source_hash(ROOT)
     full = {"version": "fixture", "tests_run": 5, "failures": 0, "errors": 0, "skipped": 0,
             "ml_dependencies_available": True, "passed": 5, "skipped_tests": [], "success": True,
             "source_sha256": source}
-    cells = {f"{st}|{arm}": {"count": cfg[f"{st}_calls"] // 3, "min": 1300, "max": 1600}
+    cells = {f"{st}|{arm}": {"count": cfg[f"{st}_calls"] // len(cfg["arms"]), "min": 1300, "max": 1600}
              for st in ("smoke", "main") for arm in cfg["arms"]}
     tokens = {"all_pass": True, "calls_checked": cfg["main_calls"] + cfg["smoke_calls"], "by_stage_arm": cells,
               "calls_sha256": {st: sha(Path(hub) / f"data/{st}-calls.jsonl") for st in ("smoke", "main")}}
@@ -111,7 +113,8 @@ class Units(unittest.TestCase):
         cls.panels = {k: S.generate(S.default_config(k)) for k in S.SPECS}
 
     def test_counts_and_balance(self):
-        want = {"A": (1536, 24, 768), "B": (1440, 36, 480), "C": (1152, 12, 384), "D": (1620, 36, 540)}
+        want = {"A": (1536, 24, 768), "B": (1440, 36, 480), "C": (1152, 12, 384), "D": (1620, 36, 540),
+                "E": (1536, 24, 768)}
         for key, (main, smoke, per_arm) in want.items():
             m, s = self.panels[key]["main"], self.panels[key]["smoke"]
             self.assertEqual(len(m["calls"]), main, key)
@@ -132,9 +135,14 @@ class Units(unittest.TestCase):
         self.assertEqual(sum(v for k, v in d.items() if k[1:] == ("immediate", "RESULT", "arrival")), 64)
         self.assertEqual(sum(v for k, v in d.items() if k[3] == "correction"), 60)
         self.assertEqual(sum(v for k, v in d.items() if k[2] == "TRANSITION" and k[3] == "arrival"), 240)
-        a = collections.Counter((t["family"][:2], t["act"]) for t in self.panels["A"]["main"]["public"])
-        self.assertEqual(a, {("F1", "arrival"): 96, ("F2", "arrival"): 96, ("F3", "arrival"): 384,
-                             ("F1", "correction"): 32, ("F2", "correction"): 32, ("F3", "correction"): 128})
+        for key in ("A", "E"):   # E keeps study A's composition exactly
+            a = collections.Counter((t["family"][:2], t["act"]) for t in self.panels[key]["main"]["public"])
+            self.assertEqual(a, {("F1", "arrival"): 96, ("F2", "arrival"): 96, ("F3", "arrival"): 384,
+                                 ("F1", "correction"): 32, ("F2", "correction"): 32, ("F3", "correction"): 128}, key)
+        strata = lambda k: collections.Counter((t["family"], t["reception"], t["act"], t["history"],  # noqa: E731
+                                                ES.wording(t["bits"]) if t["act"] == "arrival" else t["direction"])
+                                               for t in self.panels[k]["main"]["public"])
+        self.assertEqual(strata("A"), strata("E"))
 
     def test_wording_label_matches_public_text(self):
         for panel in self.panels.values():
@@ -163,13 +171,13 @@ class Units(unittest.TestCase):
                 if c["arm"] == "KEEP_EVT":
                     self.assertEqual(c["user"], ES.event_prompt(cur["user"]))
                 if c["arm"] == "KEEP_EVTT":   # KEEP_EVT's line plus one appended sentence, nothing else
-                    evt = calls[cid.rsplit("|", 1)[0] + "|KEEP_EVT"]["user"]
+                    evt = ES.event_prompt(cur["user"])   # KEEP_EVT's prompt (E has no KEEP_EVT arm)
                     self.assertEqual(c["user"].replace(" " + S.EVTT_CLAUSE + "\n", "\n", 1), evt)
                     self.assertEqual(c["user"].count(S.EVTT_CLAUSE), 1)
                 n[c["arm"]] += 1
         self.assertEqual(n["KEEP_EVT"], 768 + 12 + 480 + 12 + 384 + 4 + 540 + 12)
         self.assertEqual(n["KEEP_EVTR"], 480 + 12 + 384 + 4)
-        self.assertEqual(n["KEEP_EVTT"], 540 + 12)
+        self.assertEqual(n["KEEP_EVTT"], 540 + 12 + 768 + 12)
 
     def test_evtt_sentence_is_evt_plus_evtr_time_clause(self):
         self.assertEqual(S.EVTT_SENTENCE, S.EVENT_SENTENCE + " " + S.EVTT_CLAUSE)
@@ -189,6 +197,38 @@ class Units(unittest.TestCase):
                                check=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
             out[tree] = r.stdout
         self.assertEqual(out[V127], out[ROOT])
+
+    @unittest.skipUnless((V129 / "src/tempo/evsuite.py").is_file(), "V1.29.0 tree not present")
+    def test_studies_A_to_D_are_unchanged_from_v129(self):
+        code = ("import json,sys; sys.path[:0]=[sys.argv[1]+'/src', sys.argv[1]+'/scripts'];"
+                "from tempo import evsuite as S; import su_analyze as A, su_guard as G;"
+                "print(json.dumps({k: [S.default_config(k), A.PLANS[k], A.PAIRS[k], G.policy(k), "
+                "[S.plan(S.default_config(k), smoke=x) for x in (False, True)]] for k in 'ABCD'}, sort_keys=True))")
+        out = {}
+        for tree in (V129, ROOT):
+            r = subprocess.run([sys.executable, "-B", "-c", code, str(tree)], capture_output=True, text=True,
+                               check=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+            out[tree] = r.stdout
+        self.assertEqual(out[V129], out[ROOT])
+
+    def test_study_E_is_study_A_with_the_candidate_swapped(self):
+        a, e = S.default_config("A"), S.default_config("E")
+        same = ("block", "arrival_blocks", "correction_blocks", "arrival_histories", "smoke", "block_size",
+                "receptions", "bits_rule", "b2", "schedule_rule", "max_new_tokens", "main_calls", "smoke_calls")
+        self.assertEqual({k: a[k] for k in same}, {k: e[k] for k in same})
+        self.assertEqual(e["arms"], ["KEEP_CLAR", "KEEP_EVTT"])
+        self.assertEqual(e["evtt_sentence"], S.EVTT_SENTENCE)
+        for k in ("base_seed", "smoke_base_seed", "schedule_seed", "pool", "smoke_pool", "id_prefix", "smoke_prefix"):
+            self.assertNotIn(e[k], {S.SPECS[x][k] for x in "ABCD"}, k)
+        pa, pe = SA.PLANS["A"], SA.PLANS["E"]
+        for k in ("usable_exact_arrival_gain", "transition_usable_exact_not_lower_than_3_points",
+                  "correction_usable_exact_not_lower_than_3_64", "post_guard_wrong_bindings_not_more",
+                  "exact_blocked_at_most_1_per_arm"):
+            self.assertEqual(pa["criteria"][k], pe["criteria"][k].replace("KEEP_EVTT", "KEEP_EVT"), k)
+        self.assertEqual(len(pe["criteria"]), 8)
+        self.assertEqual(pe["statuses"], pa["statuses"])
+        self.assertNotEqual(pe["bootstrap"]["seed"], pa["bootstrap"]["seed"])
+        self.assertEqual(SG.policy("E")["total_attempts"], SG.policy("A")["total_attempts"])
 
     def test_evtr_sentence_wording_constraints(self):
         self.assertNotIn("revision", S.EVTR_SENTENCE.lower())
@@ -330,7 +370,7 @@ class Driver(unittest.TestCase):
             dump(base / "config/PANEL.json", S.default_config(key))
             subprocess.run([sys.executable, "-B", str(ROOT / "scripts/su_generate.py"), "--hub", str(base),
                             "--config", str(base / "config/PANEL.json")]
-                           + (["--historical", *history_inputs] if key == "D" else []), check=True,
+                           + (["--historical", *history_inputs[key]] if key in history_inputs else []), check=True,
                            capture_output=True)
             dump(base / "config/ANALYSIS-PLAN.json", SA.PLANS[key])
             dump(base / "config/RESOURCE-GUARD.json", SG.policy(key))
@@ -345,8 +385,8 @@ class Driver(unittest.TestCase):
                                                    "source_sha256": release_source_hash(ROOT)})
             for name in ("FULL-TESTS.json", "TOKENS.json", "HISTORICAL.json"):
                 dump(base / "phase0" / name, {"fixture": True})
-            if key == "D":
-                d_phase0(base, cls.history)
+            if key in P0.CHECKED_KEYS:
+                d_phase0(base, cls.history, key)
             cls.bases[key] = base
         cls.serial = 0
         cls._settle = SC.LIFELINE_SETTLE_S
@@ -564,6 +604,104 @@ class Driver(unittest.TestCase):
         self.assertFalse(a["reading"]["criteria"]["arrival_exact_not_lower"])
         self.assertEqual(a["reading"]["status"], "DOES_NOT_WARRANT")
 
+    # ---- study E (V1.30.0): confirmation of KEEP_EVTT + IGUARD vs KEEP_CLAR + IGUARD
+    def test_E_equal_does_not_confirm(self):
+        a = self.ok(self.hub("E"))
+        self.assertFalse(a["reading"]["criteria"]["usable_exact_arrival_gain"])
+        self.assertEqual(a["reading"]["status"], "DOES_NOT_CONFIRM")
+
+    def test_E_better_confirms(self):
+        hub = self.hub("E")
+        a = self.ok(hub, {"main": "better"})
+        rd = a["reading"]
+        self.assertEqual(rd["state_only_arrivals"], {"KEEP_CLAR": 288, "KEEP_EVTT": 0})
+        self.assertEqual(rd["reception_dated"], {"KEEP_CLAR": 0, "KEEP_EVTT": 0})
+        self.assertAlmostEqual(a["contrasts"]["arrival|usable_exact|KEEP_EVTT-KEEP_CLAR"]["difference_points"], 50.0)
+        self.assertTrue(all(rd["criteria"].values()), rd["criteria"])
+        self.assertEqual(rd["status"], "CONFIRMS_ON_THIS_PANEL")
+        self.assertIn("arrival|RESULT|delayed|usable_exact|KEEP_EVTT-KEEP_CLAR", a["contrasts"])
+        self.assertIn("KEEP_EVTT-KEEP_CLAR", a["reception_dated_descriptive"]["stems_discordant"])
+        report = (hub / "REPORT.md").read_text()
+        self.assertIn("EVTTC-v1 confirmation", report)
+        self.assertIn("wording x reception", report)
+        self.assertEqual(SCERT.certify(hub), [])
+
+    def test_E_state_only_not_halved_does_not_confirm(self):
+        a = self.ok(self.hub("E"), {"main": "e_state_only"})
+        crit = a["reading"]["criteria"]
+        self.assertEqual(a["reading"]["state_only_arrivals"]["KEEP_EVTT"], 145)
+        self.assertTrue(crit["usable_exact_arrival_gain"])   # the gain alone would pass
+        self.assertFalse(crit["state_only_halved"])
+        self.assertEqual(a["reading"]["status"], "DOES_NOT_CONFIRM")
+
+    def test_E_reception_dating_beyond_tolerance_does_not_confirm(self):
+        a = self.ok(self.hub("E"), {"main": "stateatrecv"})   # KEEP_EVTT reception-dated on 2, KEEP_CLAR on 0
+        self.assertEqual(a["reading"]["reception_dated"], {"KEEP_CLAR": 0, "KEEP_EVTT": 2})
+        self.assertFalse(a["reading"]["criteria"]["reception_dated_within_1"])
+        self.assertTrue(a["reading"]["criteria"]["usable_exact_arrival_gain"])
+        self.assertEqual(a["reading"]["status"], "DOES_NOT_CONFIRM")
+
+    def test_E_pre_guard_wrong_bindings_beyond_tolerance_do_not_confirm(self):
+        a = self.ok(self.hub("E"), {"main": "wrongbind5"})
+        rd = a["reading"]
+        self.assertEqual(rd["accepted_wrong_bindings"], {"KEEP_CLAR": 0, "KEEP_EVTT": 5})
+        self.assertEqual(rd["post_guard_wrong_bindings"]["KEEP_EVTT"], 0)
+        self.assertFalse(rd["criteria"]["pre_guard_wrong_bindings_within_4"])
+        self.assertEqual(rd["status"], "DOES_NOT_CONFIRM")
+
+    def test_E_new_failure_type_flags_review(self):
+        a = self.ok(self.hub("E"), {"main": "truncate"})
+        self.assertTrue(all(a["reading"]["criteria"].values()), a["reading"]["criteria"])
+        self.assertTrue(a["reading"]["new_in_candidate"])
+        self.assertEqual(a["reading"]["status"], "REVIEW_NEW_FAILURE_TYPES")
+
+    def test_E_freeze_requires_the_evtt_screen_hub_in_the_history_check(self):
+        self.assertEqual(P0.REQUIRED_HUBS_BY_KEY["E"], P0.REQUIRED_HUBS_D | {P0.EVTT_HUB})
+        self.assertEqual(len(P0.REQUIRED_HUBS_BY_KEY["E"]), 14)
+        self.assertEqual(SP.REQUIRED_HISTORICAL_HUBS_BY_KEY["E"], SP.REQUIRED_HISTORICAL_HUBS_BY_KEY["D"] | {SP.EVTT_HUB})
+        self.assertTrue(any(SP.EVTT_HUB in f for f in SP.REQUIRED_HISTORICAL_FILES_BY_KEY["E"]))
+        self.assertEqual(P0.EVTT_HUB, SP.EVTT_HUB)
+        self.assertEqual(P0.validate(self.bases["E"], S.default_config("E"), release_source_hash(ROOT)), [])
+        hist = json.loads((self.bases["E"] / "phase0/HISTORICAL.json").read_text())
+        self.assertIn(P0.EVTT_HUB, hist["by_hub"])
+        self.assertNotIn(P0.EVTT_HUB, json.loads((self.bases["D"] / "phase0/HISTORICAL.json").read_text())["by_hub"])
+
+    def test_E_phase0_rejects_missing_evtt_hub_coverage(self):
+        def drop_inventory(h):
+            hist = json.loads((h / "phase0/HISTORICAL.json").read_text())
+            hist["inventory"] = [e for e in hist["inventory"] if e["hub"] != P0.EVTT_HUB]
+            dump(h / "phase0/HISTORICAL.json", hist)
+
+        def drop_generator_input(h):
+            c = json.loads((h / "data/COMMITMENT.json").read_text())
+            c["historical_checked"]["files"] = [f for f in c["historical_checked"]["files"] if P0.EVTT_HUB not in f]
+            dump(h / "data/COMMITMENT.json", c)
+
+        def d_record(h):   # a D-shaped record (13 hubs) presented for an E hub
+            dump(h / "phase0/HISTORICAL.json", json.loads((self.bases["D"] / "phase0/HISTORICAL.json").read_text()))
+        for edit, prefix in ((drop_inventory, "HISTORICAL"), (drop_generator_input, "COMMITMENT"),
+                             (d_record, "HISTORICAL")):
+            hub = Path(self.temp.name) / f"p0e-{self.serial}"
+            type(self).serial += 1
+            shutil.copytree(self.bases["E"], hub)
+            edit(hub)
+            problems = P0.validate(hub, S.default_config("E"), release_source_hash(ROOT))
+            self.assertTrue(any(p.startswith(prefix) for p in problems), (edit.__name__, problems[:3]))
+
+    def test_E_phase0_rejects_overlap_with_the_evtt_screen_panel(self):
+        hub = Path(self.temp.name) / f"p0e-{self.serial}"
+        type(self).serial += 1
+        shutil.copytree(self.bases["E"], hub)
+        mine = (hub / "data/public/main-targets.jsonl").read_text().splitlines()[0]
+        f = self.history / P0.EVTT_HUB / "data/public/main-targets.jsonl"
+        original = f.read_text()
+        try:
+            f.write_text(original + mine + "\n")
+            problems = P0.validate(hub, S.default_config("E"), release_source_hash(ROOT))
+            self.assertTrue(any("overlaps" in p for p in problems), problems[:3])
+        finally:
+            f.write_text(original)
+
     def test_D_freeze_requires_the_suite_hubs_in_the_history_check(self):
         self.assertTrue(set(SP.SUITE_HUBS) <= SP.REQUIRED_HISTORICAL_HUBS_BY_KEY["D"])
         self.assertTrue(set(P0.SUITE_HUBS) <= P0.REQUIRED_HUBS_D)
@@ -708,7 +846,7 @@ class Driver(unittest.TestCase):
 
     # ---- policy and chain
     def test_guard_policies(self):
-        for key, total in (("A", 1560), ("B", 1476), ("C", 1164), ("D", 1656)):
+        for key, total in (("A", 1560), ("B", 1476), ("C", 1164), ("D", 1656), ("E", 1560)):
             self.assertEqual(SG.policy(key)["total_attempts"], total)
             self.assertEqual(SG.policy(key)["ceiling_s"], 8 * 3600)
         hub = self.hub("A")
@@ -728,6 +866,16 @@ class Driver(unittest.TestCase):
         self.assertTrue(r["ok"], r["problems"])
         self.assertLess(r["projected_total_s"], 25000)
         for i in range(36):   # and a 16 s/call smoke stops before main
+            dump(hub / f"stages/smoke/calls/{i}.json", {"status": "ok", "seconds": 16.0})
+        self.assertFalse(SG.check(hub, "main")["ok"])
+        hub = self.hub("E")   # study E at study D's observed two-arm mean (13.2 s/call) fits; 16 s/call does not
+        dump(hub / "config/DEADLINE.json", {"driver_start_epoch": start - 400, "deadline_epoch": start + 28400})
+        for i in range(24):
+            dump(hub / f"stages/smoke/calls/{i}.json", {"status": "ok", "seconds": 13.2})
+        r = SG.check(hub, "main")
+        self.assertTrue(r["ok"], r["problems"])
+        self.assertLess(r["projected_total_s"], 24000)
+        for i in range(24):
             dump(hub / f"stages/smoke/calls/{i}.json", {"status": "ok", "seconds": 16.0})
         self.assertFalse(SG.check(hub, "main")["ok"])
 

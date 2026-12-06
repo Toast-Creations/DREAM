@@ -6,6 +6,9 @@ Generalizes tempo.evreport (EVT-v1, unchanged) to closed study specs:
   C  EVTB-v1  descriptive wrong-binding panel: history-B arrivals only, F2:F3 = 1:3, 384 stems, three arms
   D  EVTT-v1  (V1.29.0) screen of the combined sentence KEEP_EVTT against KEEP_EVT, with KEEP_CLAR as anchor;
               delayed-F3-heavy panel (240 arrival stems in 15-stem blocks, 15 correction stems)
+  E  EVTTC-v1 (V1.30.0) confirmation of the policy KEEP_EVTT + IGUARD vs KEEP_CLAR + IGUARD on study A's design
+              (BLOCK12 x 24 = 288 arrival stems x histories A/B, 48 correction stems x 4): A with KEEP_EVTT in
+              place of KEEP_EVT, fresh seeds and namespaces
 
 KEEP_CLAR is the unchanged V1.24 builder. KEEP_EVT is exactly tempo.evreport.event_prompt. KEEP_EVTR inserts
 EVTR_SENTENCE at the same position (its own line directly after the query line that begins
@@ -16,6 +19,8 @@ state-time instruction, so study B cannot attribute an effect to either clause s
 KEEP_EVTT (V1.29.0, study D) is KEEP_EVT's line with KEEP_EVTR's state-time clause appended in the same line
 (verbatim apart from the capital letter), at the same position. KEEP_EVTT minus its appended sentence is KEEP_EVT
 byte for byte, so KEEP_EVTT-KEEP_EVT isolates the time clause given KEEP_EVT's scope. Studies A-C are unchanged.
+
+Study E (V1.30.0) uses the unchanged EVTT_SENTENCE; studies A-D configs, plans and allocations are unchanged.
 
 Arrival wording is set by allocation bit b1 (tempo.evreport.wording). Bits b0/b1 cycle over the four cells within
 every family x reception stratum (b2 = 0), so both wordings are exactly balanced in every stratum of every panel.
@@ -73,6 +78,11 @@ SPECS = {
           "base_seed": 2026111491, "smoke_base_seed": 2026111492, "schedule_seed": 2026111493,
           "pool": "su29d", "smoke_pool": "su29ds", "id_prefix": "v29d-g", "smoke_prefix": "v29d-s",
           "main_calls": 1620, "smoke_calls": 36},
+    "E": {"study": "EVTTC-v1", "arms": ("KEEP_CLAR", "KEEP_EVTT"), "block": "BLOCK12", "arrival_blocks": 24,
+          "correction_blocks": 4, "arrival_histories": ["A", "B"], "smoke": "SMOKE2",
+          "base_seed": 2026120551, "smoke_base_seed": 2026120552, "schedule_seed": 2026120553,
+          "pool": "su30e", "smoke_pool": "su30es", "id_prefix": "v30e-g", "smoke_prefix": "v30e-s",
+          "main_calls": 1536, "smoke_calls": 24},
 }
 _BLOCKS = {"BLOCK12": BLOCK12, "BLOCK8": BLOCK8, "BLOCK15D": BLOCK15D}
 _SMOKES = {"SMOKE2": SMOKE2, "SMOKE4": SMOKE4}
@@ -81,7 +91,7 @@ _META_KEYS = ("stem", "set", "block", "family", "reception", "bits", "primary_ar
 
 def default_config(key):
     spec = SPECS[key]
-    extra = {"evtt_sentence": EVTT_SENTENCE} if key == "D" else {}   # A-C configs stay byte-identical to V1.27.0
+    extra = {"evtt_sentence": EVTT_SENTENCE} if key in ("D", "E") else {}   # A-C configs stay byte-identical to V1.27.0
     return {**extra, "suite": SUITE, "key": key, **{k: (list(v) if isinstance(v, tuple) else v) for k, v in spec.items()},
             "block_size": len(_BLOCKS[spec["block"]]), "receptions": ["immediate", "delayed"],
             "bits_rule": "within-stratum-cycle-v1", "b2": 0, "schedule_rule": "stem-act-unit-v1",

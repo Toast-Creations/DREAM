@@ -15,6 +15,8 @@ Arguments: --hub --stage --config [--mode MODE]. Candidate arms are KEEP_EVT (st
   d_state_only        d_warrants, plus KEEP_EVTT state-only on its first 3 immediate RESULT arrivals
   d_wrongbind         d_warrants, plus 5 KEEP_EVTT wrong bindings on F3 history-B arrivals
   d_new_type          d_warrants, plus one KEEP_EVTT arrival with a spurious revision object
+  Study E (V1.30.0; candidate KEEP_EVTT, current KEEP_CLAR) uses equal, better, stateatrecv, wrongbind5, truncate and:
+  e_state_only        as better, plus KEEP_EVTT state-only on its first 145 RESULT-wording arrivals
   fail | slow | nonok | stop | hang   infrastructure modes
 It emits the real runner artifact schema using canonical responses; no model imports/calls.
 """
@@ -58,7 +60,8 @@ identity = {"revision": "9216db5781bf21249d130ec9da846c4624c16137", "path": cfg[
                 "bnb_4bit_compute_dtype": "bfloat16", "non_quantized_dtype": "bfloat16"}}}
 (sd / "LOAD.json").write_text(json.dumps(identity))
 panel = json.loads((hub / "config/PANEL.json").read_text())
-cands = {"A": ["KEEP_EVT"], "B": ["KEEP_EVTR"], "C": ["KEEP_EVT", "KEEP_EVTR"], "D": ["KEEP_EVTT"]}[panel["key"]]
+cands = {"A": ["KEEP_EVT"], "B": ["KEEP_EVTR"], "C": ["KEEP_EVT", "KEEP_EVTR"], "D": ["KEEP_EVTT"],
+         "E": ["KEEP_EVTT"]}[panel["key"]]
 
 
 def first(arm, reception, wording_bit, n):
@@ -73,13 +76,16 @@ if stage == "main" and a.mode in D_RD:
     d_rd = set(first("KEEP_EVT", "delayed", 0, D_RD[a.mode][0]) + first("KEEP_EVTT", "delayed", 0, D_RD[a.mode][1]))
 d_so = set(first("KEEP_EVTT", "immediate", 0, 3)) if stage == "main" and a.mode == "d_state_only" else set()
 d_new = set(first("KEEP_EVTT", "delayed", 1, 1)) if stage == "main" and a.mode == "d_new_type" else set()
+e_so = set(sorted(c["call_id"] for c in calls if c["arm"] == "KEEP_EVTT" and c["act"] == "arrival"
+                  and c["bits"][1] == 0)[:145]) if stage == "main" and a.mode == "e_state_only" else set()
 cand_f3b = sorted(c["call_id"] for c in calls if c["arm"] in cands and c["family"].startswith("F3")
                   and c["history"] == "B" and c["act"] == "arrival")
 evtr_trans = sorted(c["call_id"] for c in calls if c["arm"] == "KEEP_EVTR" and c["act"] == "arrival"
                     and c["bits"][1] == 1)
 cand_delayed = sorted(c["call_id"] for c in calls if c["arm"] in cands and c["act"] == "arrival"
                       and c["reception"] == "delayed")
-BETTER = ("better", "wrongbind5", "evtr_transition3", "stateatrecv", "corrections_event", "truncate") + tuple(D_RD)
+BETTER = ("better", "wrongbind5", "evtr_transition3", "stateatrecv", "corrections_event", "truncate",
+          "e_state_only") + tuple(D_RD)
 if a.mode == "hang":
     time.sleep(600)
 for i, call in enumerate(calls):
@@ -108,7 +114,7 @@ for i, call in enumerate(calls):
         reply["states"] = [{"field": gold["payload"]["field"], "at": case["recv"], "value": gold["payload"]["to"]}]
     if cid in d_rd:
         reply["states"] = [{"field": gold["payload"]["field"], "at": case["recv"], "value": gold["payload"]["to"]}]
-    if cid in d_so:
+    if cid in d_so or cid in e_so:
         state_only()
     if cid in d_new:
         reply["revisions"] = [{"field": gold["payload"]["field"], "valid_from": gold["event_at"], "value": "no"}]

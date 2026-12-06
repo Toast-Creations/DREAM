@@ -6,6 +6,9 @@ Studies (key in config/PANEL.json):
   C  EVTB-v1  descriptive wrong-binding panel (history-B arrivals only); no gate
   D  EVTT-v1  (V1.29.0) development screen of KEEP_EVTT (combined sentence) against KEEP_EVT; KEEP_CLAR is a
               descriptive anchor. Studies A-C are analyzed exactly as in V1.27.0.
+  E  EVTTC-v1 (V1.30.0) confirmation of the policy KEEP_EVTT + IGUARD against KEEP_CLAR + IGUARD on study A's
+              design, with A's five criteria plus state-only, reception-dated and pre-guard wrong-binding gates.
+              Studies A-D are analyzed exactly as in V1.29.0.
 
 Every scheduled call is scored in its own denominator with the unchanged V1.24 scorer (clar_analyze.score_one ->
 HOLD-EVAL-v1 against the ORIGINAL target and prefix). Missing, duplicate, extra, corrupt or non-usable records make
@@ -72,6 +75,17 @@ D_NOTE = ("Criteria 2-7 are point-estimate screens, not equivalence or non-infer
 RD_FLOOR = 6
 STATE_ONLY_TOLERANCE = 2
 WB_TOLERANCE_D = 4
+RD_TOLERANCE_E = 1
+WB_TOLERANCE_E = 4
+E_NOTE = ("The TRANSITION and correction screens permit point-estimate losses of up to 3 and 4.6875 percentage points "
+          "respectively; the reception-dated and pre-guard wrong-binding gates permit observed increases of 1 and 4 "
+          "replies. Passing them is not evidence of no cost or of statistical non-inferiority. The comparison is "
+          "with KEEP_CLAR, the last policy confirmed on its own (V1.24 CCONF-v1); KEEP_EVT, which study A left at "
+          "REVIEW_NEW_FAILURE_TYPES, is not an arm, so this study does not separate KEEP_EVTT's two sentences. "
+          "Study A's composition is kept for comparability with A; overall arrival exactness is comparable with A's "
+          "in composition, not in panel. The pre-guard wrong-binding allowance reuses the historically informed +4 "
+          "screen (see POOLED_WB); it is not a calibrated test. A CONFIRMS reading is evidence to weigh; it does not "
+          "adopt the policy, and it makes no transfer, other-model or safety claim.")
 
 
 def _boot(seed):
@@ -168,11 +182,41 @@ PLANS = {
                           "every pre- and post-guard wrong binding", "truncation", "output tokens"],
           "interpretation": D_NOTE, "invariants": {"note": INVARIANT_NOTE, "rule": INVARIANT_RULE},
           "guard": {"decide_sha256": GUARD_DECIDE_SHA256}},
+    "E": {"study": "EVTTC-v1", "role": "confirmation on one fresh panel", "candidate": "KEEP_EVTT",
+          "current": "KEEP_CLAR",
+          "policy": "prompt arm + IGUARD-v0.1 (usable_exact = exact AND guard pass)",
+          "primary_outcome": "paired usable-exact arrival difference KEEP_EVTT-KEEP_CLAR",
+          "unit": "independent stem; arrival d_g = mean of 2 history differences, correction d_g = mean of 4",
+          "criteria": {
+              "usable_exact_arrival_gain": "difference > 0 points AND bootstrap 95% lower bound > 0 points",
+              "transition_usable_exact_not_lower_than_3_points": "TRANSITION-wording usable-exact difference >= -3",
+              "correction_usable_exact_not_lower_than_3_64": "correction usable-exact difference >= -3/64",
+              "state_only_halved": "accepted state-only arrivals KEEP_EVTT <= floor(KEEP_CLAR / 2)",
+              "reception_dated_within_1": "RECEPTION_DATED arrivals KEEP_EVTT <= KEEP_CLAR + 1",
+              "pre_guard_wrong_bindings_within_4": "pre-guard accepted wrong bindings KEEP_EVTT <= KEEP_CLAR + 4",
+              "post_guard_wrong_bindings_not_more": "post-guard accepted wrong bindings KEEP_EVTT <= KEEP_CLAR",
+              "exact_blocked_at_most_1_per_arm": "exact answers blocked by the guard <= 1 in each arm",
+          },
+          "wrong_binding_tolerance": POOLED_WB,
+          "review_rule": "outcome classes or non-exact sub-patterns present under KEEP_EVTT but absent under "
+                         "KEEP_CLAR (per act) -> REVIEW_NEW_FAILURE_TYPES when all criteria pass",
+          "statuses": ["CONFIRMS_ON_THIS_PANEL", "DOES_NOT_CONFIRM", "REVIEW_NEW_FAILURE_TYPES"],
+          "bootstrap": {**_boot(2026120554), "use": "95% percentile interval; its lower bound is a declared gate for "
+                                                    "the primary criterion only; all other intervals descriptive"},
+          "descriptive": ["raw exact contrasts", "wording x reception contrasts and table", "RECEPTION_DATED by "
+                          "arm x history and by arm x family", "stems with any RECEPTION_DATED reply, discordant "
+                          "between arms, with an exact two-sided sign test (descriptive)", "every pre- and "
+                          "post-guard wrong binding", "sub-patterns", "revision/event objects", "truncation",
+                          "output tokens", "cross-panel comparison with study A's KEEP_EVT and study D (post hoc, "
+                          "written in the interpretation, never a gate)"],
+          "interpretation": E_NOTE, "invariants": {"note": INVARIANT_NOTE, "rule": INVARIANT_RULE},
+          "guard": {"decide_sha256": GUARD_DECIDE_SHA256}},
 }
 PAIRS = {"A": [("KEEP_EVT", "KEEP_CLAR")],
          "B": [("KEEP_EVTR", "KEEP_CLAR"), ("KEEP_EVT", "KEEP_CLAR"), ("KEEP_EVTR", "KEEP_EVT")],
          "C": [("KEEP_EVT", "KEEP_CLAR"), ("KEEP_EVTR", "KEEP_CLAR"), ("KEEP_EVTR", "KEEP_EVT")],
-         "D": [("KEEP_EVTT", "KEEP_EVT"), ("KEEP_EVT", "KEEP_CLAR"), ("KEEP_EVTT", "KEEP_CLAR")]}
+         "D": [("KEEP_EVTT", "KEEP_EVT"), ("KEEP_EVT", "KEEP_CLAR"), ("KEEP_EVTT", "KEEP_CLAR")],
+         "E": [("KEEP_EVTT", "KEEP_CLAR")]}
 
 
 def validate_plan(plan, key):
@@ -359,7 +403,7 @@ def contrasts(rows, key):
                 out[f"{act}|{tag}{pos}-{neg}"] = contrast(rows, act, pos, neg, boot, metric)
             for w in ("RESULT", "TRANSITION"):
                 out[f"arrival|{w}|{tag}{pos}-{neg}"] = contrast(rows, "arrival", pos, neg, boot, metric, w)
-            if key == "D":   # declared slices (V1.29.0); A-C contrasts are unchanged
+            if key in ("D", "E"):   # declared slices (V1.29.0, E from V1.30.0); A-C contrasts are unchanged
                 for w in ("RESULT", "TRANSITION"):
                     for rec in ("immediate", "delayed"):
                         out[f"arrival|{w}|{rec}|{tag}{pos}-{neg}"] = contrast(rows, "arrival", pos, neg, boot,
@@ -371,8 +415,8 @@ def reception_dated(rows, arm):
     return sum(1 for r in rows if r["arm"] == arm and r["act"] == "arrival" and r["subpattern"] == RECEPTION_DATED)
 
 
-def reception_dated_descriptives(rows, arm_names):
-    """Study D declared descriptives: RECEPTION_DATED by arm x history / family; discordant stems + sign test."""
+def reception_dated_descriptives(rows, arm_names, key="D"):
+    """Studies D and E declared descriptives: RECEPTION_DATED by arm x history / family; discordant stems + sign test."""
     by_cell = collections.Counter()
     stems = collections.defaultdict(lambda: collections.defaultdict(bool))
     for r in rows:
@@ -382,7 +426,7 @@ def reception_dated_descriptives(rows, arm_names):
                 by_cell[f"{r['arm']}|history {r['history']}"] += 1
                 by_cell[f"{r['arm']}|{r['family']}"] += 1
     pair = {}
-    for pos, neg in PAIRS["D"]:
+    for pos, neg in PAIRS[key]:
         only_pos = sum(v[pos] and not v[neg] for v in stems.values())
         only_neg = sum(v[neg] and not v[pos] for v in stems.values())
         pair[f"{pos}-{neg}"] = {"only_" + pos: only_pos, "only_" + neg: only_neg,
@@ -454,6 +498,25 @@ def reading(key, rows, by_arm_act, cons):
         status = "DOES_NOT_CONFIRM" if not all(crit.values()) else \
             "REVIEW_NEW_FAILURE_TYPES" if new else "CONFIRMS_ON_THIS_PANEL"
         return {"status": status, "criteria": crit, "new_in_candidate": new, **base}
+    if key == "E":
+        p = cons["arrival|usable_exact|KEEP_EVTT-KEEP_CLAR"]
+        rd = {a: reception_dated(rows, a) for a in arm_names}
+        crit = {
+            "usable_exact_arrival_gain": p["difference_points"] > 0 and p["bootstrap95_points"][0] > 0,
+            "transition_usable_exact_not_lower_than_3_points":
+                cons["arrival|TRANSITION|usable_exact|KEEP_EVTT-KEEP_CLAR"]["difference_points"] >= -3.0,
+            "correction_usable_exact_not_lower_than_3_64":
+                cons["correction|usable_exact|KEEP_EVTT-KEEP_CLAR"]["difference_points"] >= CORR_MIN_POINTS,
+            "state_only_halved": so["KEEP_EVTT"] <= so["KEEP_CLAR"] // 2,
+            "reception_dated_within_1": rd["KEEP_EVTT"] <= rd["KEEP_CLAR"] + RD_TOLERANCE_E,
+            "pre_guard_wrong_bindings_within_4": wb["KEEP_EVTT"] <= wb["KEEP_CLAR"] + WB_TOLERANCE_E,
+            "post_guard_wrong_bindings_not_more": post["KEEP_EVTT"] <= post["KEEP_CLAR"],
+            "exact_blocked_at_most_1_per_arm": all(v <= 1 for v in blocked.values()),
+        }
+        new = new_classes(by_arm_act, "KEEP_EVTT", "KEEP_CLAR", ("arrival", "correction"))
+        status = "DOES_NOT_CONFIRM" if not all(crit.values()) else \
+            "REVIEW_NEW_FAILURE_TYPES" if new else "CONFIRMS_ON_THIS_PANEL"
+        return {"status": status, "criteria": crit, "new_in_candidate": new, "reception_dated": rd, **base}
     if key == "D":
         rd = {a: reception_dated(rows, a) for a in arm_names}
         crit = {
@@ -571,9 +634,9 @@ def analyze(hub, during_driver=False):
                    for r in rows if not r["exact"]],
         exact_blocked_by_guard=[r["call_id"] for r in rows if r["exact_blocked"]],
         truncated=[r["call_id"] for r in rows if r.get("truncated")],
-        **({"reception_dated_descriptive": reception_dated_descriptives(rows, arm_names),
+        **({"reception_dated_descriptive": reception_dated_descriptives(rows, arm_names, key),
             "wording_x_reception": summarize_rows([r for r in rows if r["act"] == "arrival"],
-                                                  ("arm", "wording", "reception"))} if key == "D" else {}),
+                                                  ("arm", "wording", "reception"))} if key in ("D", "E") else {}),
         cost={a: {"seconds_mean": statistics.mean(r["seconds"] for r in rows if r["arm"] == a),
                   "input_tokens_max": max(r["input_tokens"] for r in rows if r["arm"] == a),
                   "output_tokens_mean": statistics.mean(r["output_tokens"] for r in rows if r["arm"] == a),
@@ -597,7 +660,8 @@ def render(result):
     title = {"A": "EVTC-v1 confirmation: KEEP_EVT + IGUARD vs KEEP_CLAR + IGUARD",
              "B": "EVTR-v1 development screen: narrowed event sentence (KEEP_EVTR)",
              "C": "EVTB-v1 descriptive wrong-binding panel (history-B arrivals)",
-             "D": "EVTT-v1 development screen: combined event + state-time sentence (KEEP_EVTT)"}[result["key"]]
+             "D": "EVTT-v1 development screen: combined event + state-time sentence (KEEP_EVTT)",
+             "E": "EVTTC-v1 confirmation: KEEP_EVTT + IGUARD vs KEEP_CLAR + IGUARD"}[result["key"]]
     L = [f"# {title}", ""]
     if result["status"] != "COMPLETE":
         L += ["**Status: INCOMPLETE.** No reading or intervals.", "", "Problems:", ""] + \
@@ -630,7 +694,7 @@ def render(result):
             if c:
                 L.append(f"| {a} | {w} | {c['exact']}/{c['n']} | {c['usable_exact']}/{c['n']} | "
                          f"{c['state_only_event_accepted']} | {c['accepted_wrong_binding']} | {c['rejected']} |")
-    if key == "D":
+    if key in ("D", "E"):
         L += ["", "## Arrivals by wording x reception (declared)", "",
               "| Arm | Wording | Reception | Exact | State-only | Reception-dated | Wrong binding | Rejected |",
               "|---|---|---|---:|---:|---:|---:|---:|"]

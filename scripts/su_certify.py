@@ -145,7 +145,7 @@ def check_freeze(hub, problems):
         validation = json.loads((hub / "phase0/VALIDATION.json").read_text())
         if validation.get("all_pass") is not True or validation.get("source_sha256") != frozen["source_sha256"]:
             found.append("phase0 validation did not pass on the frozen source")
-        from su_phase0 import validate as validate_phase0   # V1.29.0, Codex pre-freeze F1/F2 (study D only)
+        from su_phase0 import validate as validate_phase0   # V1.29.0, Codex pre-freeze F1/F2 (studies D and E)
         found.extend("phase0: " + p for p in validate_phase0(hub, cfg, frozen["source_sha256"]))
         epoch(frozen["frozen_at"])
     except Exception as e:  # any failure validating frozen inputs is a freeze fault (O3)

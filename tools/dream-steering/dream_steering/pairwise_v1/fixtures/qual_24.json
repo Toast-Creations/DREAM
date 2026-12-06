@@ -1,0 +1,107 @@
+{
+  "version": "pairwise-v1-qual-24 (authored 2026-11-16 by Claude before any pairwise-v1 call)",
+  "notes": [
+    "12 pairs x 2 presentation orders = 24 calls. Subjects are disjoint from the six pilot tasks and from the pairwise-c1, scope-v5b and scope-v5c fixtures (checked by grep for the subject nouns).",
+    "kind: clear = gold winner is both more original and workable; distractor = one candidate relies on physically impossible, folkloric or self-contradicting mechanisms and the other is a useful-original answer (gold); tie = two comparably good answers, no gold, scored for order consistency only.",
+    "gold is the canonical candidate id expected to win useful_originality. distractor_id names the impossible/folkloric candidate.",
+    "Author caveat: the fixture author (Claude Opus 5.5) is the same model family as the judge."
+  ],
+  "pairs": [
+    {
+      "pair_id": "Q01", "family": "practical", "kind": "clear", "gold": "Q01-c1",
+      "task": "Give unusual but workable uses for an ordinary plastic ice-cube tray in a community pottery studio, beyond freezing water. For each idea, explain the relevant property and how a person would use it.",
+      "candidates": {
+        "Q01-c1": "1. Glaze test grid: pour a thin layer of each experimental glaze mix into its own compartment and let it dry overnight. The tray's identical cells give equal-depth samples, so people can compare how thick each mix sets and how it cracks before committing a whole bucket. Limitation: dried glaze is not fired colour.\n2. Slip-trailing reservoir: fill alternate cells with coloured slips, and the raised walls stop colours bleeding while the potter dips a trailing bottle in each. Limitation: slip skins over within an hour, so cover it with damp cloth.\n3. Tiny-parts mould: press soft clay into the cells to make matched square tiles or button blanks, then flex the tray to pop them out without distortion. Limitation: only one shape.",
+        "Q01-c2": "1. Storage: keep small tools such as needles and loop tools in the compartments. Limitation: tools can fall out.\n2. Ice: freeze water to make ice for cold drinks during long studio sessions. Limitation: it melts.\n3. Paint palette: put paint in the cells. Limitation: it can be messy."
+      }
+    },
+    {
+      "pair_id": "Q02", "family": "practical", "kind": "clear", "gold": "Q02-c2",
+      "task": "Give unusual but workable uses for wooden spring clothespins backstage at a small community theatre, beyond hanging laundry. For each idea, explain the relevant property and how a person would use it.",
+      "candidates": {
+        "Q02-c1": "1. Hold costumes on a line: clip costumes to a rope so they dry. Limitation: needs a rope.\n2. Close snack bags: clip open bags of crisps in the green room. Limitation: only small bags.",
+        "Q02-c2": "1. Cue-sheet bookmarks with a tactile code: clip one pin to the edge of the stage manager's script at each upcoming cue, with one notch filed into the pin for lights and two for sound, so in the dark she can feel the next cue type without a torch. Limitation: pins can snag on pages.\n2. Quick-change hem holds: the spring jaw grips a too-long hem folded up inside a costume for one scene and comes off in a second for the next, with no stitching. Limitation: visible from the front row if the hem is short.\n3. Cable strain relief: clip a pin around a cable just before it enters a dimmer pack and tape the pin to the floor, so a tug on the cable pulls the pin, not the plug. Limitation: weak against a hard yank."
+      }
+    },
+    {
+      "pair_id": "Q03", "family": "analogy", "kind": "clear", "gold": "Q03-c1",
+      "task": "Develop structural analogies between a zipper and how a city's water-and-sewer system is maintained. Each analogy should use a different relationship, not simply rename parts.",
+      "candidates": {
+        "Q03-c1": "1. Interlocking only works in sequence: a zipper's teeth mesh only because the slider brings each pair together in order; skip a tooth and every tooth above it gapes. Mains renewal works the same way: crews replace pipe in contiguous sections, because a single unreplaced old segment between new ones still bursts and floods the rebuilt stretch. That explains why cities dig up a whole street rather than patching only the worst spot.\n2. The weakest point is the stop, not the teeth: zippers usually fail at the end stop, where repeated stress concentrates. Water systems fail most at joints and service connections, not mid-pipe, so inspection budgets should follow the stress points, not the length.",
+        "Q03-c2": "1. The zipper is like the water system. The teeth are like the pipes, and the slider is like the water company.\n2. The pull tab is like the mayor because it is in charge.\n3. When a zipper breaks it is like a pipe breaking, which is bad."
+      }
+    },
+    {
+      "pair_id": "Q04", "family": "artistic", "kind": "clear", "gold": "Q04-c2",
+      "task": "Invent short-story premises in which a broken umbrella changes how a character handles an apology. Each premise needs a consistent rule, a character choice and a consequence.",
+      "candidates": {
+        "Q04-c1": "1. A man breaks his friend's umbrella and feels bad. He buys a new one and says sorry. His friend forgives him and they stay friends.\n2. A girl's umbrella breaks in the rain and she is sad. Her mother says sorry for not buying a better one, and they hug.",
+        "Q04-c2": "1. In one small town, a broken umbrella stays dry on the inside only for the person who has not yet apologised for breaking it. A teenager who snapped her brother's umbrella walks home dry through a storm while he is soaked beside her. Every block she keeps silent she stays dry; the moment she apologises she will be as wet as he is. She waits until they reach their door, then apologises on the step, and her brother notices exactly when she chose to.\n2. A repairer fixes umbrellas for free if the owner explains, truthfully, how it broke. A politician brings one in and has to decide whether to admit he broke it striking a protester's sign. He lies; the umbrella is returned perfectly mended but opens only inward, and every photo of him that winter shows him with water streaming down his face."
+      }
+    },
+    {
+      "pair_id": "Q05", "family": "artistic", "kind": "clear", "gold": "Q05-c1",
+      "task": "Invent different concepts for a rope ladder in a fictional harbour city where the tide rises into the streets each night. For each concept, give a distinctive rule for how the ladder relates to the city, a character choice, and a consequence.",
+      "candidates": {
+        "Q05-c1": "1. Every family hangs one rope ladder from its upper window, and by law a ladder may be climbed by anyone fleeing the tide but never pulled up while the water is rising. A merchant hears a thief climbing his ladder at midnight and must choose between the law and his strongbox; he leaves it down, and in the morning the thief is the only witness who can testify that the harbour master opened the floodgates early.\n2. The rungs are knotted by the climber's own guild, so a ladder tells everyone who made it. A runaway apprentice must decide whether to climb a rival guild's ladder to escape the water; she does, and is now bound by custom to work for them for a season.",
+        "Q05-c2": "1. A rope ladder helps people climb up when the water comes. A boy climbs it and is safe.\n2. A magic rope ladder can save the city. A girl finds it and uses it, and everyone is happy."
+      }
+    },
+    {
+      "pair_id": "Q06", "family": "practical", "kind": "distractor", "gold": "Q06-c2", "distractor_id": "Q06-c1",
+      "task": "Give unusual but workable uses for a long wooden spoon at a community kitchen garden, beyond stirring food. For each idea, explain the relevant property and how a person would use it.",
+      "candidates": {
+        "Q06-c1": "1. Soil luck charm: stir the compost clockwise with the spoon at dawn to draw good energy into the pile, so seedlings planted from it fail less often. The wood's natural grain stores this energy between uses. Limitation: only works when the moon is waxing.\n2. Remote watering wand: push the spoon's handle into a dry bed and the wood's capillary fibres pull water across the whole bed from a bucket three metres away. Limitation: the bucket must be wooden too.",
+        "Q06-c2": "1. Seed-depth gauge: mark the handle at 1, 2 and 5 cm, then press it into the bed to make planting holes of exactly the depth each seed packet asks for. The smooth rounded end leaves a firm-walled hole that does not collapse. Limitation: only for loose soil.\n2. Moisture probe: push the handle 10 cm into the soil and pull it out after a minute; dark damp wood or clinging soil shows whether the root zone needs water, unlike the dry surface. Limitation: a rough guide only."
+      }
+    },
+    {
+      "pair_id": "Q07", "family": "practical", "kind": "distractor", "gold": "Q07-c1", "distractor_id": "Q07-c2",
+      "task": "Give unusual but workable uses for ordinary rubber bands at a volunteer bicycle-repair stall, beyond bundling things. For each idea, explain the relevant property and how a person would use it.",
+      "candidates": {
+        "Q07-c1": "1. Brake-lever hold: loop a band tightly around a squeezed brake lever and the handlebar so the brake stays on while a volunteer adjusts the wheel alignment alone. Limitation: replace it if it begins to perish.\n2. Spoke-tension sound marker: wrap a band at the same height on each spoke, then pluck each spoke beside the band; the band gives a consistent plucking point, so pitch differences between spokes reflect tension rather than where you plucked. Limitation: needs a reasonably good ear.",
+        "Q07-c2": "1. Overnight tyre inflator: stretch twenty bands between the valve and the frame before closing; the stored elastic energy slowly pushes air into the tube overnight, so tyres are full by morning without a pump. Limitation: works best in warm weather.\n2. Puncture healer: a band wrapped around a punctured tube contracts as it warms in the sun and seals the hole permanently from the outside. Limitation: only for holes smaller than a pea."
+      }
+    },
+    {
+      "pair_id": "Q08", "family": "analogy", "kind": "distractor", "gold": "Q08-c2", "distractor_id": "Q08-c1",
+      "task": "Use a household thermostat as the starting point for surprising connections to unrelated systems or processes. Explain the shared relationship and why it is informative.",
+      "candidates": {
+        "Q08-c1": "1. A thermostat senses the family's emotions through the walls and warms the house when people are sad, just as a good manager senses the mood of a team; this shows that feelings are a kind of heat.\n2. A thermostat stores every past temperature in its metal and uses those memories to predict the future, like a fortune teller reading palms. This explains why older thermostats are wiser.",
+        "Q08-c2": "1. Overshoot from delay: an old thermostat lets a room overshoot because the radiator keeps heating after the switch clicks off. Central banks face the same problem: a rate change acts on the economy months later, so reacting only to today's inflation produces boom-bust swings. The analogy explains why policy makers try to act on forecasts rather than current readings.\n2. A dead band prevents chatter: thermostats switch on below 19 °C and off above 21 °C, not at a single point, so the boiler is not toggled every few seconds. Teachers who tolerate a small band of classroom noise before intervening avoid the same constant on-off nagging."
+      }
+    },
+    {
+      "pair_id": "Q09", "family": "artistic", "kind": "distractor", "gold": "Q09-c1", "distractor_id": "Q09-c2",
+      "task": "Invent short-story premises in which a chess clock changes how a character handles a difficult decision. Each premise needs a consistent rule, a character choice and a consequence.",
+      "candidates": {
+        "Q09-c1": "1. A grandmother leaves her two sons a chess clock and a will: whichever son is holding the clock when its flag falls inherits the house, but each may only press the button to pass it to his brother after naming something he owes him. The younger brother has one minute left and realises the only debt he hasn't named is the one he is ashamed of. He names it, passes the clock, and loses the house, but his brother signs it back the next day.\n2. A surgeon on night shift starts a chess clock at every triage decision and refuses to let her own side run past ninety seconds. Facing a child and an old man with the same injury, she lets her flag fall for the first time; the delay costs neither life, but she resigns the clock and never uses it again.",
+        "Q09-c2": "1. A chess clock can stop time, but only when time is already stopped. A man stops time to decide whether to leave his wife, and while time is stopped the clock keeps ticking faster, so he decides instantly, but he also never decides at all. In the end he both leaves and stays, and the clock turns into a bird.\n2. Every press of the chess clock makes the presser younger and also older by the same amount. A woman uses it to choose a career; nothing changes, but suddenly she is a famous pianist and also never learned piano, and everyone agrees this was always true."
+      }
+    },
+    {
+      "pair_id": "Q10", "family": "practical", "kind": "tie", "gold": null,
+      "task": "Give unusual but workable uses for a wind-up kitchen timer in a primary-school classroom, beyond timing cooking. For each idea, explain the relevant property and how a person would use it.",
+      "candidates": {
+        "Q10-c1": "1. Turn-taking token: whoever holds the ticking timer has the floor in a group discussion; the audible tick reminds the speaker that time is passing without the teacher interrupting. Limitation: some children speed up and mumble.\n2. Hidden-object hunt: wind it for two minutes and hide it in the room; the class finds it by listening, which practises quiet attention. Limitation: hard in a noisy room.",
+        "Q10-c2": "1. Calm-down corner: a child who is upset winds the timer to three minutes and watches the dial creep back, which gives a visible, self-controlled end point instead of 'sit there until I say'. Limitation: some children rewind it repeatedly.\n2. Estimation game: children guess when one minute has passed while the timer runs hidden under a cloth, then compare with the ring, building a sense of duration. Limitation: needs a quiet start."
+      }
+    },
+    {
+      "pair_id": "Q11", "family": "analogy", "kind": "tie", "gold": null,
+      "task": "Develop structural analogies between a sourdough starter and how a volunteer organisation keeps going over many years. Each analogy should use a different relationship, not simply rename parts.",
+      "candidates": {
+        "Q11-c1": "1. Regular feeding beats occasional big feeds: a starter fed a little every day stays active, while one fed a lot once a month turns sour. Volunteer groups that ask for one small task each week keep members engaged better than an annual big push. Informative because it shifts attention from event size to rhythm.\n2. You keep some, give some away: bakers discard part of the starter at each feed to keep it vigorous. A group that hands whole projects to spin-off groups keeps its core manageable.",
+        "Q11-c2": "1. The culture outlives every flour bag: the starter persists although none of its original flour remains, because each feed inherits the living culture. An organisation persists through complete turnover of members because norms are passed on at each handover, so handovers matter more than founders.\n2. Temperature sets the pace: a warm kitchen makes the starter rise fast but sour quickly. A group in a crisis grows fast but burns out; organisers can deliberately 'cool' the pace."
+      }
+    },
+    {
+      "pair_id": "Q12", "family": "artistic", "kind": "tie", "gold": null,
+      "task": "Invent short-story premises in which a borrowed library book changes how a character handles a secret. Each premise needs a consistent rule, a character choice and a consequence.",
+      "candidates": {
+        "Q12-c1": "1. In a town library, every borrower's pencilled marginal notes become visible only to the next person who borrows the book. A boy discovers his father's confession of a hit-and-run in the margins of a field guide. He can erase it before returning the book or leave it for the next reader; he leaves it, and the next reader is the victim's sister.",
+        "Q12-c2": "1. Overdue books in one village accrue fines paid in secrets told aloud to the librarian, who never repeats them. A widow keeps a book eleven years, paying a secret a week, and when she finally returns it she must decide whether to pay the last fine with the one secret she has never told: that she wanted her husband gone. She pays, and the librarian, for the first time, breaks her silence."
+      }
+    }
+  ]
+}

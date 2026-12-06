@@ -11,6 +11,14 @@
 
 **Conclusion.** We found no evidence that this steering decategorizes. There is evidence against loosening of a meaningful size. The steering branch is closed.
 
+**Closed-loop steering (dream-steering 0.1.0–0.1.9, 3–4 December 2026).** A later package tried a different route: a generator–critic loop that steers each draft toward a named concept (MLP steering, an attention floor and answer-contrast vectors), on Qwen3-8B.
+- Small critics did not discriminate between drafts. A concept classifier passed held-out validation for biomimicry only.
+- Steered drafts moved away from the unsteered baseline but not toward the concept: 0–2 of 16 biomimicry hits, against 16 of 16 with a prompted cue.
+- Under the pre-specified acceptance test (SPEC v1.0), Stage B (concept injection) found 0 of 24 functional hits on the sealed set, so Stage A (judged usefulness) was not run.
+- Untested: other layers, a single-layer residual add, and larger contrast sets.
+
+On 5 December 2026 the steering branch was closed until the preregistered E1 comparison reports. Code: `tools/dream-steering/`.
+
 **Read more.**
 - [Manuscript v0.7](../papers/manuscript-v0.7.md): the full write-up of Studies 1–4.
 - [Study index](../studies.md#creativity-steering-dream-dream3): every run, with its criteria and results.

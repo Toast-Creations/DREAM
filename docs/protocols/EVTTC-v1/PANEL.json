@@ -1,0 +1,40 @@
+{
+ "evtt_sentence": "If the new record says that a change happened (for example, that something was delivered, installed or removed), list that change under \"events\", even when the record also states the value that resulted. For that change, any resulting value you also list under \"states\" should use the time explicitly stated for the change.",
+ "suite": "EVT-SUITE-v1",
+ "key": "E",
+ "study": "EVTTC-v1",
+ "arms": [
+  "KEEP_CLAR",
+  "KEEP_EVTT"
+ ],
+ "block": "BLOCK12",
+ "arrival_blocks": 24,
+ "correction_blocks": 4,
+ "arrival_histories": [
+  "A",
+  "B"
+ ],
+ "smoke": "SMOKE2",
+ "base_seed": 2026120551,
+ "smoke_base_seed": 2026120552,
+ "schedule_seed": 2026120553,
+ "pool": "su30e",
+ "smoke_pool": "su30es",
+ "id_prefix": "v30e-g",
+ "smoke_prefix": "v30e-s",
+ "main_calls": 1536,
+ "smoke_calls": 24,
+ "block_size": 12,
+ "receptions": [
+  "immediate",
+  "delayed"
+ ],
+ "bits_rule": "within-stratum-cycle-v1",
+ "b2": 0,
+ "schedule_rule": "stem-act-unit-v1",
+ "consonants": "bcdfhjk",
+ "max_attempts": 300,
+ "max_new_tokens": 256,
+ "evtr_sentence": "If the new record reports a change and follows it with a separate clause stating the resulting value, list the change under \"events\"; for that change, any resulting value you also list under \"states\" should use the time explicitly stated for the change.",
+ "event_sentence": "If the new record says that a change happened (for example, that something was delivered, installed or removed), list that change under \"events\", even when the record also states the value that resulted."
+}

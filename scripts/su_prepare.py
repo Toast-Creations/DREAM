@@ -1,6 +1,6 @@
 """EVT-suite stage configuration, direct launcher and pre-output freeze. No model calls. Adapted from ev_prepare.py.
 
-The study is named by the hub's closed config/PANEL.json (key A, B, C or, from V1.29.0, D).
+The study is named by the hub's closed config/PANEL.json (key A, B, C or, from V1.29.0, D, or, from V1.30.0, E).
 """
 import argparse
 import hashlib
@@ -29,11 +29,16 @@ REQUIRED_HISTORICAL_HUBS = {"temporal-keepid-confirm-20261110-150658", "temporal
                             "temporal-event-report-dev-20261112-070245"}
 # V1.29.0, study D: the EVT suite's three hubs are nested one level down, so they are named with their parent.
 SUITE_HUBS = tuple(f"temporal-event-suite-20261112-195430/{n}" for n in ("A-confirm", "B-narrowed", "C-wrongbind"))
+# V1.30.0, study E: also study D's hub (EVTT-v1).
+EVTT_HUB = "temporal-evtt-screen-20261114-052124"
 REQUIRED_HISTORICAL_HUBS_BY_KEY = {"A": REQUIRED_HISTORICAL_HUBS, "B": REQUIRED_HISTORICAL_HUBS,
-                                   "C": REQUIRED_HISTORICAL_HUBS, "D": REQUIRED_HISTORICAL_HUBS | set(SUITE_HUBS)}
+                                   "C": REQUIRED_HISTORICAL_HUBS, "D": REQUIRED_HISTORICAL_HUBS | set(SUITE_HUBS),
+                                   "E": REQUIRED_HISTORICAL_HUBS | set(SUITE_HUBS) | {EVTT_HUB}}
 REQUIRED_HISTORICAL_FILES_BY_KEY = {"A": (EVT_V1_PUBLIC,), "B": (EVT_V1_PUBLIC,), "C": (EVT_V1_PUBLIC,),
                                     "D": (EVT_V1_PUBLIC,) + tuple(f"{h}/data/public/main-targets.jsonl"
-                                                                  for h in SUITE_HUBS)}
+                                                                  for h in SUITE_HUBS),
+                                    "E": (EVT_V1_PUBLIC,) + tuple(f"{h}/data/public/main-targets.jsonl"
+                                                                  for h in (*SUITE_HUBS, EVTT_HUB))}
 
 
 def sha(path):
@@ -114,7 +119,7 @@ def freeze(hub, manifest):
     source = release_source_hash(ROOT)
     if validation.get("all_pass") is not True or validation.get("source_sha256") != source:
         raise ValueError("validation must pass on final source")
-    from su_phase0 import validate as validate_phase0   # V1.29.0, Codex pre-freeze F1/F2 (study D only)
+    from su_phase0 import validate as validate_phase0   # V1.29.0, Codex pre-freeze F1/F2 (studies D and E)
     phase0_problems = validate_phase0(hub, cfg, source)
     if phase0_problems:
         raise ValueError("phase0 evidence invalid: " + "; ".join(phase0_problems)[:1500])

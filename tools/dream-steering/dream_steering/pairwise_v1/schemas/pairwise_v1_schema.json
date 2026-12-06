@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "required": ["rationale", "novelty", "usefulness", "coherence", "useful_originality"],
+  "properties": {
+    "rationale": {"type": "string"},
+    "novelty": {"type": "string", "enum": ["A", "B", "TIE"]},
+    "usefulness": {"type": "string", "enum": ["A", "B", "TIE"]},
+    "coherence": {"type": "string", "enum": ["A", "B", "TIE"]},
+    "useful_originality": {"type": "string", "enum": ["A", "B", "TIE"]}
+  },
+  "additionalProperties": false
+}

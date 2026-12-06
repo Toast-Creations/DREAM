@@ -1,0 +1,53 @@
+{
+ "study": "EVTTC-v1",
+ "key": "E",
+ "status": "FROZEN before any model output",
+ "frozen_at": "2026-12-05T23:31:29.843314-05:00",
+ "frozen_protocol_sha256": "513add43bef3c847dd9d8b41d03237984246841af6a28573c4541cb1049883b1",
+ "source_sha256": "043d2446fd5003ef13c057655a60e6864d390845e02c9e81eff6517b2606c619",
+ "source": "private DREAM 1.30.0 (ported to this repository in release 2.1.0)",
+ "analysis_plan_sha256": "dd3424129d45aad7ab6dba74802f9418485228ca4929599873befc14e1885f8b",
+ "driver_sha256": "288b3b9731d0ba0115fa7dd2aaed44a4ff2e6c852ff505ce5162acd17d1b78b6",
+ "model_manifest_sha256": "b13a6cbdcba48d4ce1d8e33fc6207f91f9a7424017c9a796f80fae07dff4c677",
+ "hub_file_sha256": {
+  "design": {
+   "AUTHORIZATION.md": "8e552d4865f590b81848b70d0f1e5712af934892e5d9deabc6332499a356c25c",
+   "PROTOCOL.md": "dce70f39cc39e0cd404260976eada4b304b82142a90902628dec164c8fdc37e3",
+   "SUITE-PROTOCOL.md": "8115d809c6f7e821bc903029f7c5634663d1db8f8b71f7b8d3f9872f72ecc5ad"
+  },
+  "config": {
+   "ANALYSIS-PLAN.json": "f96db90cc8929cf2cc4385bb443561d04986bc0fa0782a90e72776208663fb12",
+   "COORDINATION.json": "8ba53a8fd0b62eb686e194b99ead70a4d90c705fff8a8e826c94c04003a2dc32",
+   "PANEL.json": "916d6c6f80f608388056ef64e05e00e1caec93ef8016d6585a34a2addbdefa42",
+   "RESOURCE-GUARD.json": "82f53a1130cb517ec0894f08cc658b3aab22cd6a05853bac5841ee71727467c5",
+   "stage-main.json": "9f06c71c3f340117ab7b75e16af0feeacb28c9da6be68697e1910f1a720ddae0",
+   "stage-smoke.json": "ccabff77e024d205e3ca927cb242bb2b5d166298d98fe4bbacf3caea55378850"
+  },
+  "data": {
+   "ALLOCATION.jsonl": "4d35510300c400cc2085864079164f759572e9c26005fbb3e8e2d3b59ec77251",
+   "ALLOWED-CALLS.jsonl": "c78b6bd78bfd4b1f73e57ef95ae0f9b845a908fb9600a9d59008086c98dff5e1",
+   "COMMITMENT-main.json": "689c821f7cfc0eefdbf6d338f7ba131d7ab1e56e7185036356bd3408412367e9",
+   "COMMITMENT-smoke.json": "1c4b96195081686b1e35318b5b27c1907785a4ad7694f174577bf4b1d1eae4ba",
+   "COMMITMENT.json": "2898ad4a5f1632f118ae21ab30e500a5244200e75f5048f729723dab02278c04",
+   "hidden/main-cases.jsonl": "330d802311c7d7fcf01cbc5753b8db60bcd43b337c888ea56c624ac15bcd9e01",
+   "hidden/smoke-cases.jsonl": "247d76971c7b84d5143730a85952267691f8d8d3c6d8c0a6b654ea8f75f9dcc3",
+   "main-calls.jsonl": "4b1cf305dc4a97929e2527e825f840f6862c867714ab413be47d7662b3c11fa8",
+   "main-construction-rejections.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "public/main-targets.jsonl": "32d39b9189335f9f1a9632d15407dc0bd3abff2e7b384fac61a66f3b31487ecf",
+   "public/smoke-targets.jsonl": "b0ea97bfee8ea54a8fb598050fc62830c1a68ba4cf376ac9c59408961e87cc35",
+   "smoke-calls.jsonl": "f99f422c5e3f3890455213d229bbf56787b5ca24c3848262c94f84a3df9b8581",
+   "smoke-construction-rejections.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "phase0": {
+   "FULL-TESTS.json": "b2811423386b49a847f44acdfeaf523b709ab11f4291edc1feecc1cee421b3c7",
+   "FULL-TESTS.log": "ba52c5f9d78a43d1a0c90f008e0b251cd097275e980b89973cbb8a747b732517",
+   "HISTORICAL.json": "20dfa1fbec7490dc147d741b73471943c36152bb5de49090747429f69781902f",
+   "TOKENS.json": "c4238e7dea439e0f861fb5b7a111c572a8b8cb1386cd12887ae44e7054838366",
+   "TOKENS.log": "669c91651d0387bef94d5c79737aeb2c97e2880d52b91480c18c883521b68a89",
+   "VALIDATION.json": "8906b54d15a6a4122fae156df3f75448ac9abff61c99fc9d4d5e8e521f3b063e",
+   "historical-inputs.txt": "9d8ef2b5a44ce4822e8b43ca2d866580423b2a4fef6f918eb6cd89e60f3707a8",
+   "validate_tokens.py": "e53b06f824b3881efa293570c244fd8b286f2c981bebe210ab3b24bdd5a48995"
+  }
+ },
+ "note": "Hashes of the frozen hub files. Local paths omitted. The panel data stay private until the run is reported."
+}

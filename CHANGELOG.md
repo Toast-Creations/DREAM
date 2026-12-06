@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.0 (5 December 2026)
+
+- **Study E (EVTTC-v1), frozen before any model output.** This is the confirmation design for the KEEP_EVTT extraction prompt: KEEP_EVTT plus the identity guard, against KEEP_CLAR plus the guard. It uses study A's panel design and eight pre-declared criteria. Code: private version 1.30.0, ported here (`src/tempo/evsuite.py` key E, `scripts/su_analyze.py` plan E, per-key phase0 freshness checks in `scripts/su_phase0.py` and `scripts/su_prepare.py`, plus tests). Studies A–D are unchanged. The frozen protocol and its hashes are in [docs/protocols/EVTTC-v1/](docs/protocols/EVTTC-v1/). The run has not happened yet; its results will come in a later release.
+- **`tools/dream-steering/`:** the closed-loop concept-steering package (0.1.9, 3–4 December 2026), published as the record of a closed branch. Its acceptance test failed at Stage B. See [docs/lines/creativity.md](docs/lines/creativity.md). Local paths were made configurable (`DREAM_RUNS`/`DREAM_HOME`), and the README was adapted. Its `SHA256SUMS` was dropped because those edits change the hashed files. Nothing else changed.
+
 ## 2.0.2 (15 November 2026)
 
 Zenodo DOI [10.5281/zenodo.24264554](https://doi.org/10.5281/zenodo.24264554).

@@ -1,11 +1,11 @@
-"""Phase0 evidence for study D (V1.29.0, Codex pre-freeze review F1/F2): build the historical inventory and validate
+"""Phase0 evidence for studies D (V1.29.0, Codex pre-freeze review F1/F2) and E (V1.30.0): build the historical inventory and validate
 the CONTENT of every phase0 record, not only VALIDATION.json's summary. Stdlib only; no model calls.
 
 validate(hub, cfg, source_sha256) -> list of problems (empty = pass). It is called by su_prepare.freeze() and by
 su_certify.check_freeze(), so a failed, stale, contradictory or selectively assembled record cannot be frozen or
 certified. Studies A-C (frozen on V1.27.0) are not checked here; their behavior is unchanged.
 
-Checks for D:
+Checks for D and E (E's required hubs are D's plus study D's own hub):
 - FULL-TESTS.json: the full container suite on this exact source: success, no failures/errors/skips, consistent
   counts, ML dependencies present (the --require-ml run).
 - TOKENS.json: all_pass, exactly the declared calls per stage x arm, bound to the hashes of the checked schedules,
@@ -36,6 +36,14 @@ REQUIRED_HUBS_D = frozenset({
     # seed-only earlier hubs (no BASE prompts): covered by phase0, not by the generator's input list
     "temporal-factored-assertions-20261106-101739", "temporal-larger-extractor-20261106-123049",
     "temporal-record-context-20261106-075907", *SUITE_HUBS})
+EVTT_HUB = "temporal-evtt-screen-20261114-052124"
+REQUIRED_HUBS_BY_KEY = {"D": REQUIRED_HUBS_D, "E": REQUIRED_HUBS_D | {EVTT_HUB}}
+CHECKED_KEYS = frozenset(REQUIRED_HUBS_BY_KEY)
+PANEL_HUBS = frozenset({*SUITE_HUBS, EVTT_HUB})   # hubs that must carry all four public/hidden x main/smoke files
+
+
+def _key_of(hub):
+    return json.loads((Path(hub) / "config/PANEL.json").read_text())["key"]
 
 
 def sha(path):
@@ -83,10 +91,12 @@ def panel_sets(hub):
 
 
 def build_historical(hub, root=None):
-    """The phase0 HISTORICAL.json record for a D hub (raises on overlap or a malformed row)."""
+    """The phase0 HISTORICAL.json record for a D or E hub (raises on overlap or a malformed row)."""
     root = Path(root or HISTORICAL_ROOT)
+    key = _key_of(hub)
+    required = REQUIRED_HUBS_BY_KEY[key]
     inventory, all_p, all_s = [], set(), set()
-    for name in sorted(REQUIRED_HUBS_D):
+    for name in sorted(required):
         for rel, (rows, _pr, _sr, prompts, seeds) in hub_files(name, root).items():
             inventory.append({"hub": name, "file": rel, "sha256": sha(root / name / rel), "rows": rows,
                               "base_prompts": len(prompts), "world_seeds": len(seeds)})
@@ -102,8 +112,9 @@ def build_historical(hub, root=None):
     overlap = {"historical_prompts": len(p & all_p), "historical_seeds": len(s & all_s)}
     if any(overlap.values()):
         raise ValueError("overlap found: " + json.dumps(overlap))
-    return {"purpose": "pre-freeze historical-coverage evidence (EVTT-v1, su_phase0); no model calls",
-            "root": str(root), "required_hubs": sorted(REQUIRED_HUBS_D),
+    purpose = {"D": "EVTT-v1", "E": "EVTTC-v1"}[key]
+    return {"purpose": f"pre-freeze historical-coverage evidence ({purpose}, su_phase0); no model calls",
+            "root": str(root), "required_hubs": sorted(required),
             "unique_historical_base_prompts": len(all_p), "unique_historical_world_seeds": len(all_s),
             "by_hub": by_hub, "inventory": inventory,
             "panel_sizes": {"base_prompts": len(p), "world_seeds": len(s)},
@@ -164,6 +175,7 @@ def _tokens(hub, cfg, problems):
 
 def _historical(hub, cfg, problems, root):
     hub = Path(hub)
+    required = REQUIRED_HUBS_BY_KEY[cfg["key"]]
     hist = json.loads((hub / "phase0/HISTORICAL.json").read_text())
     inv = hist.get("inventory") if isinstance(hist, dict) else None
     if not isinstance(inv, list):
@@ -179,7 +191,7 @@ def _historical(hub, cfg, problems, root):
         listed[(e["hub"], e["file"])] = e
     all_p, all_s, prompt_files, prompt_rows, seed_rows = set(), set(), set(), 0, 0
     by_hub = {}
-    for name in sorted(REQUIRED_HUBS_D):
+    for name in sorted(required):
         try:
             actual = hub_files(name, root)
         except (OSError, ValueError) as e:
@@ -187,7 +199,7 @@ def _historical(hub, cfg, problems, root):
             continue
         if not actual:
             problems.append(f"HISTORICAL: required hub {name} has no panel files")
-        if name in SUITE_HUBS and not set(PANEL_FILES) <= set(actual):
+        if name in PANEL_HUBS and not set(PANEL_FILES) <= set(actual):
             problems.append(f"HISTORICAL: nested hub {name} lacks a public/hidden main/smoke file")
         mine = {f for (h, f) in listed if h == name}
         if mine != set(actual):
@@ -209,12 +221,12 @@ def _historical(hub, cfg, problems, root):
                 prompt_files.add(str((Path(root) / name / rel).resolve()))
                 prompt_rows += pr
                 seed_rows += sr
-    if {h for (h, _f) in listed} - REQUIRED_HUBS_D:
+    if {h for (h, _f) in listed} - required:
         problems.append("HISTORICAL: inventory lists hubs outside the declared set")
     if hist.get("by_hub") != by_hub:
         problems.append("HISTORICAL: per-hub coverage differs from the files")
     # every emitted summary field must equal the recomputation (Codex recheck RC1)
-    if hist.get("required_hubs") != sorted(REQUIRED_HUBS_D):
+    if hist.get("required_hubs") != sorted(required):
         problems.append("HISTORICAL: required_hubs differs from the declared hubs")
     if hist.get("unique_historical_base_prompts") != len(all_p) or \
             hist.get("unique_historical_world_seeds") != len(all_s):
@@ -272,8 +284,8 @@ def _validation(hub, source, ft, tok, problems):
 
 
 def validate(hub, cfg, source, root=None):
-    """-> problems (empty = pass). Only study D is checked (A-C frozen on V1.27.0 are unchanged)."""
-    if cfg["key"] != "D":
+    """-> problems (empty = pass). Studies D and E are checked (A-C frozen on V1.27.0 are unchanged)."""
+    if cfg["key"] not in CHECKED_KEYS:
         return []
     problems = []
     root = Path(root or HISTORICAL_ROOT)
